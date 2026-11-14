@@ -19,6 +19,9 @@ return {
 				javascript = { "prettier" },
 				typescript = { "prettier" },
 				elixir = { "mix" },
+				python = { "ruff_format" },
+				sh = { "shfmt" },
+				bash = { "shfmt" },
 			},
 			formatters = {
 				["clang-format"] = {

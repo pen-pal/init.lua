@@ -21,14 +21,61 @@ return {
         -- conform.setup() here — an empty setup would wipe those formatters.
         local cmp = require('cmp')
         local cmp_lsp = require("cmp_nvim_lsp")
-        local capabilities = vim.tbl_deep_extend(
-            "force",
-            {},
-            vim.lsp.protocol.make_client_capabilities(),
-            cmp_lsp.default_capabilities())
-
         require("fidget").setup({})
         require("mason").setup()
+
+        -- Server config uses the native vim.lsp.config API. (mason-lspconfig v2
+        -- removed `handlers`, so per-server setup can no longer live there.)
+        -- "*" applies to every server: cmp's completion capabilities (snippets…).
+        vim.lsp.config("*", { capabilities = cmp_lsp.default_capabilities() })
+
+        vim.lsp.config("lua_ls", {
+            settings = {
+                Lua = {
+                    runtime = { version = "LuaJIT" },
+                    diagnostics = { globals = { "vim" } },
+                    -- library managed on-demand by lazydev.nvim
+                    workspace = { checkThirdParty = false },
+                    format = {
+                        enable = true,
+                        -- NOTE: the values should be STRINGS
+                        defaultConfig = { indent_style = "space", indent_size = "2" },
+                    },
+                },
+            },
+        })
+
+        vim.lsp.config("zls", {
+            root_markers = { ".git", "build.zig", "zls.json" },
+            settings = {
+                zls = { enable_inlay_hints = true, enable_snippets = true, warn_style = true },
+            },
+        })
+        vim.g.zig_fmt_parse_errors = 0
+        vim.g.zig_fmt_autosave = 0
+
+        vim.lsp.config("tailwindcss", {
+            filetypes = { "html", "css", "scss", "javascript", "javascriptreact", "typescript", "typescriptreact", "vue", "svelte", "heex" },
+        })
+
+        vim.lsp.config("yamlls", {
+            settings = {
+                yaml = {
+                    schemaStore = { enable = false, url = "" },
+                    schemas = require("schemastore").yaml.schemas(),
+                },
+            },
+        })
+
+        vim.lsp.config("jsonls", {
+            settings = {
+                json = {
+                    schemas = require("schemastore").json.schemas(),
+                    validate = { enable = true },
+                },
+            },
+        })
+
         require("mason-lspconfig").setup({
             ensure_installed = {
                 "lua_ls",
@@ -39,97 +86,27 @@ return {
                 "ruby_lsp",
                 "yamlls",
                 "jsonls",
+                "texlab",
+                "pyright",
+                "ruff",        -- python lint + format
+                "bashls",
+                "terraformls",
+                "tflint",
+                "cssls",
+                "taplo",       -- toml
+                "angularls",
+                "jdtls",       -- java (JDK path set in init.lua)
             },
-            handlers = {
-                function(server_name) -- default handler (optional)
-                    require("lspconfig")[server_name].setup {
-                        capabilities = capabilities
-                    }
-                end,
-
-                -- disable duplicate language servers that fight over the same
-                -- filetype (and trigger nvim-navic "already attached" warnings).
-                -- Keep pyright for Python and vtsls for JS/TS.
-                ["pylsp"] = function() end,
-                ["ts_ls"] = function() end,
-
-                zls = function()
-                    local lspconfig = require("lspconfig")
-                    lspconfig.zls.setup({
-                        root_dir = lspconfig.util.root_pattern(".git", "build.zig", "zls.json"),
-                        settings = {
-                            zls = {
-                                enable_inlay_hints = true,
-                                enable_snippets = true,
-                                warn_style = true,
-                            },
-                        },
-                    })
-                    vim.g.zig_fmt_parse_errors = 0
-                    vim.g.zig_fmt_autosave = 0
-
-                end,
-                ["lua_ls"] = function()
-                    local lspconfig = require("lspconfig")
-
-                    lspconfig.lua_ls.setup {
-                        capabilities = capabilities,
-                        settings = {
-                            Lua = {
-                                runtime = {
-                                    version = 'LuaJIT',
-                                },
-                                diagnostics = {
-                                    globals = { 'vim' },
-                                },
-                                workspace = {
-                                    -- library managed on-demand by lazydev.nvim
-                                    checkThirdParty = false,
-                                },
-                                format = {
-                                    enable = true,
-                                    -- Put format options here
-                                    -- NOTE: the value should be STRING!!
-                                    defaultConfig = {
-                                        indent_style = "space",
-                                        indent_size = "2",
-                                    }
-                                },
-                            }
-                        }
-                    }
-                end,
-                ["tailwindcss"] = function()
-                    local lspconfig = require("lspconfig")
-                    lspconfig.tailwindcss.setup({
-                        capabilities = capabilities,
-                        filetypes = { "html", "css", "scss", "javascript", "javascriptreact", "typescript", "typescriptreact", "vue", "svelte", "heex" },
-                    })
-                end,
-                ["yamlls"] = function()
-                    require("lspconfig").yamlls.setup({
-                        capabilities = capabilities,
-                        settings = {
-                            yaml = {
-                                schemaStore = { enable = false, url = "" },
-                                schemas = require("schemastore").yaml.schemas(),
-                            },
-                        },
-                    })
-                end,
-                ["jsonls"] = function()
-                    require("lspconfig").jsonls.setup({
-                        capabilities = capabilities,
-                        settings = {
-                            json = {
-                                schemas = require("schemastore").json.schemas(),
-                                validate = { enable = true },
-                            },
-                        },
-                    })
-                end,
-            }
+            -- every installed server is enabled automatically, except duplicates
+            -- that fight over a filetype (keep pyright for Python, vtsls for
+            -- JS/TS) and stylua, which is a formatter run by conform.
+            automatic_enable = { exclude = { "pylsp", "ts_ls", "stylua" } },
         })
+
+        -- installed through opam, not mason, so it is enabled by hand
+        if vim.fn.executable("ocamllsp") == 1 then
+            vim.lsp.enable("ocamllsp")
+        end
 
         local cmp_select = { behavior = cmp.SelectBehavior.Select }
 
@@ -148,6 +125,7 @@ return {
             sources = cmp.config.sources({
                 { name = "lazydev", group_index = 0 }, -- nvim Lua API; skips others on require paths
                 { name = 'nvim_lsp' },
+                { name = 'orgmode' }, -- tags, TODO keywords, #+ directives, links
                 { name = 'luasnip' }, -- For luasnip users.
             }, {
                 { name = 'buffer' },

@@ -7,6 +7,9 @@ return {
         "antoinemadec/FixCursorHold.nvim",
         "nvim-treesitter/nvim-treesitter",
         "fredrikaverpil/neotest-golang",
+        "nvim-neotest/neotest-python",
+        "olimorris/neotest-rspec",
+        "rouge8/neotest-rust", -- needs cargo-nextest (brew)
         "leoluz/nvim-dap-go",
     },
     config = function()
@@ -15,6 +18,9 @@ return {
                 require("neotest-golang")({
                     dap = { justMyCode = false },
                 }),
+                require("neotest-python"),
+                require("neotest-rspec"),
+                require("neotest-rust"),
             },
         })
 

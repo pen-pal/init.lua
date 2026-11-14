@@ -18,6 +18,14 @@ return {
 				"json",
 				"gitignore",
 				"go",
+				"python", "rust", "ruby", "bash", "c", "cpp", "zig",
+				"yaml", "toml", "dockerfile", "terraform", "hcl", "sql",
+				"markdown", "markdown_inline", "regex", "diff",
+				"java", "angular", "scss", "xml", "make", "csv", "gomod", "gosum",
+				"ocaml", "ocaml_interface",
+				-- parser only: snacks.image uses it to render math inline
+				-- (tex + markdown). Highlighting stays with vimtex, see below.
+				"latex",
 			}
 
 			local group = vim.api.nvim_create_augroup("pen-palTreesitter", { clear = true })
@@ -29,6 +37,8 @@ return {
 					end
 
 					if vim.b.bigfile then return end
+					-- vimtex syntax drives its math-zone detection/text objects
+					if vim.bo.filetype == "tex" then return end
 					pcall(vim.treesitter.start, 0)
 				end,
 			})

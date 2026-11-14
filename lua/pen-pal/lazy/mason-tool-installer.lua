@@ -9,6 +9,8 @@ return {
                 "stylua",
                 "prettier",
                 "clang-format",
+                "ruff",
+                "shfmt",
                 -- linters (nvim-lint)
                 "eslint_d",
                 "shellcheck",

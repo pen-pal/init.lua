@@ -152,6 +152,8 @@ return {
             require("mason-nvim-dap").setup({
                 ensure_installed = {
                     "delve",
+                    "python",   -- debugpy
+                    "codelldb", -- rust (and c/c++)
                 },
                 automatic_installation = true,
                 handlers = {
