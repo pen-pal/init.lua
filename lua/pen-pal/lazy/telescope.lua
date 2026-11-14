@@ -1,9 +1,9 @@
 return {
     "nvim-telescope/telescope.nvim",
 
-    tag = "0.1.8",
     cmd = "Telescope",
-    keys = { "<leader>pf", "<C-p>", "<leader>pws", "<leader>pWs", "<leader>ps", "<leader>vh", "<leader>pM" },
+    keys = { "<leader>pf", "<C-p>", "<leader>pws", "<leader>pWs", "<leader>ps", "<leader>vh", "<leader>pM",
+        "<M-x>", "<leader>px", "<leader>pg", "<leader>pb", "<leader>pr", "<leader>py", "<leader>p.", "<leader>vk" },
 
     dependencies = {
         "nvim-lua/plenary.nvim",
@@ -53,6 +53,15 @@ return {
             builtin.grep_string({ search = vim.fn.input("Grep > ") })
         end)
         vim.keymap.set('n', '<leader>vh', builtin.help_tags, {})
+        -- Emacs-style entry points
+        vim.keymap.set('n', '<M-x>', builtin.commands, { desc = "M-x: run command" })
+        vim.keymap.set('n', '<leader>px', builtin.commands, { desc = "M-x: run command" })
+        vim.keymap.set('n', '<leader>pg', builtin.live_grep, { desc = "Live grep" })
+        vim.keymap.set('n', '<leader>pb', builtin.buffers, { desc = "Switch buffer" })
+        vim.keymap.set('n', '<leader>pr', builtin.oldfiles, { desc = "Recent files" })
+        vim.keymap.set('n', '<leader>py', builtin.registers, { desc = "Yank ring / registers" })
+        vim.keymap.set('n', '<leader>p.', builtin.resume, { desc = "Resume last picker" })
+        vim.keymap.set('n', '<leader>vk', builtin.keymaps, { desc = "Describe keys" })
         vim.keymap.set('n', '<leader>pM', '<cmd>Telescope media_files<cr>', { desc = "Media files (telescope, blocky preview)" })
     end
 }

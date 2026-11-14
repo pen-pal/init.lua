@@ -11,15 +11,11 @@ return {
     {
         "erikbackman/brightburn.vim",
     },
+    -- extra choices for <leader>ut
+    { "catppuccin/nvim", name = "catppuccin" },
+    { "rebelot/kanagawa.nvim" },
+    { "EdenEast/nightfox.nvim" },
 
-    {
-        "folke/tokyonight.nvim",
-        lazy = false,
-        opts = {},
-        config = function()
-            ColorMyPencils()
-        end
-    },
     {
         "ellisonleao/gruvbox.nvim",
         name = "gruvbox",
