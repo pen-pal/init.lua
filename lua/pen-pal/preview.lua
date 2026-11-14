@@ -221,6 +221,7 @@ function M.preview()
 end
 
 function M.close()
+    M.stop_live()
     close_preview()
 end
 
@@ -372,6 +373,49 @@ local function snacks_supports(path)
     return ok and sup
 end
 
+-- Live LaTeX preview: vimtex compiles continuously, every successful build is
+-- re-shown in the preview split. snacks caches renders by path (not mtime),
+-- so each build is copied to a fresh temp name to bust the cache.
+-- NOTE: refresh reopens at page 1; keep page via image_page if it annoys.
+local live_buf -- tex buffer being previewed
+function M.stop_live() live_buf = nil end
+local function show_live_pdf()
+    if not (live_buf and vim.api.nvim_buf_is_valid(live_buf)) then return end
+    -- resolved per build: path is '' until the first compile produces a pdf
+    local pdf = vim.api.nvim_buf_call(live_buf, function()
+        return vim.api.nvim_eval("b:vimtex.compiler.get_file('pdf')")
+    end)
+    if pdf == "" then return end
+    local copy = tmpfile("pdf")
+    vim.uv.fs_copyfile(pdf, copy)
+    snacks_in_split(copy)
+end
+
+local function tex_live()
+    if vim.fn.exists(":VimtexCompile") ~= 2 then
+        return vim.notify("vimtex not loaded", vim.log.levels.WARN)
+    end
+    live_buf = vim.api.nvim_get_current_buf()
+    show_live_pdf() -- last build, if any
+    local running = vim.api.nvim_eval("b:vimtex.compiler.is_running()")
+    if running == false or running == 0 then
+        vim.cmd("VimtexCompile") -- continuous: rebuilds on every save
+    end
+end
+
+vim.api.nvim_create_autocmd("User", {
+    group = vim.api.nvim_create_augroup("pen-pal_tex_live", { clear = true }),
+    pattern = "VimtexEventCompileSuccess",
+    callback = function()
+        -- refresh while the split is open (or not yet opened: first build)
+        if state.win == nil or vim.api.nvim_win_is_valid(state.win) then
+            vim.schedule(show_live_pdf)
+        else
+            live_buf = nil
+        end
+    end,
+})
+
 -- Universal in-editor preview. Crisp via snacks.image where the terminal
 -- allows (Ghostty); falls back to chafa text-blocks (Alacritty).
 function M.preview_chafa()
@@ -381,7 +425,9 @@ function M.preview_chafa()
         return
     end
     local ext = vim.fn.expand("%:e"):lower()
-    if (IMG_EXT[ext] or ext == "pdf") and snacks_supports(file) then
+    if ext == "tex" then
+        tex_live()
+    elseif (IMG_EXT[ext] or ext == "pdf") and snacks_supports(file) then
         snacks_in_split(file) -- crisp (snacks renders images + pdf natively)
     elseif IMG_EXT[ext] then
         chafa_in_split(file) -- non-graphics terminal fallback
