@@ -7,3 +7,6 @@ bin/
 
 # macOS junk
 .DS_Store
+
+# local backup, never commit
+lua/pen-pal/lazy/nvimwebdevicons.lua.bk
