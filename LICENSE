@@ -1,3 +1,15 @@
+Scope of this license
+---------------------
+
+This configuration is derived from ThePrimeagen/init.lua
+(https://github.com/ThePrimeagen/init.lua), which is published without a
+license. Code that originates from that repository remains copyright
+ThePrimeagen and is NOT covered by the MIT License below.
+
+The MIT License below applies only to the modifications and additions made
+in this repository by penpal.
+
+
 MIT License
 
 Copyright (c) 2026 penpal

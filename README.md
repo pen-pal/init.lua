@@ -202,4 +202,7 @@ Also standing on the shoulders of the authors of
 
 ## License
 
-[MIT](./LICENSE)
+My changes and additions are [MIT](./LICENSE). Code that comes from
+ThePrimeagen/init.lua is his and stays under his terms. That repository has
+no license, so the MIT grant does not extend to those parts. See
+[LICENSE](./LICENSE) for the exact scope.
