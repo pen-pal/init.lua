@@ -1,13 +1,99 @@
-# Neovim Configuration
+<div align="center">
 
-A personal Neovim setup that started as a fork of
-[ThePrimeagen's init.lua](https://github.com/ThePrimeagen/init.lua) and is
-built on [lazy.nvim](https://github.com/folke/lazy.nvim). The goal is
-Emacs-level capability (org-mode, magit, AUCTeX, compile-mode,
-DocView, notebooks) while keeping Vim's modal editing and a ~150 ms startup.
+# init.lua
 
-Leader is `Space`, localleader is `\`. Full key reference:
+**A Neovim config that aims for everything Emacs does, with Vim's speed.**
+
+Org-mode · magit · AUCTeX · compile-mode · DocView · notebooks · 17 languages · ~150 ms startup
+
+[![Forked from ThePrimeagen/init.lua](https://img.shields.io/badge/forked%20from-ThePrimeagen%2Finit.lua-8A2BE2?style=for-the-badge&logo=github)](https://github.com/ThePrimeagen/init.lua)
+
+[![Neovim 0.11+](https://img.shields.io/badge/Neovim-0.11%2B-57A143?logo=neovim&logoColor=white)](https://neovim.io)
+[![lazy.nvim](https://img.shields.io/badge/plugins-lazy.nvim-2E7DE9)](https://github.com/folke/lazy.nvim)
+[![License: MIT (own changes)](https://img.shields.io/badge/license-MIT%20(own%20changes)-blue)](./LICENSE)
+
+</div>
+
+> [!IMPORTANT]
+> **This config is built on [ThePrimeagen's init.lua](https://github.com/ThePrimeagen/init.lua).**
+> The layout, the core keymaps and the editing feel are his. Everything
+> Emacs-like was added on top. See [What comes from Prime](#-what-comes-from-prime)
+> for exactly which parts are his.
+
+---
+
+## Contents
+
+- [What comes from Prime](#-what-comes-from-prime)
+- [Install](#install)
+- [Features](#features)
+  - [Languages](#languages)
+  - [Emacs equivalents](#emacs-equivalents)
+  - [Task runner](#task-runner)
+  - [Notebooks](#notebooks)
+  - [Documents and preview](#documents-and-preview)
+  - [Themes](#themes)
+  - [Everything else](#everything-else)
+- [Layout](#layout)
+- [Requirements](#requirements)
+- [Known limits](#known-limits)
+- [Credits](#credits)
+- [License](#license)
+
+---
+
+## 💜 What comes from Prime
+
+The base of this config is
+[ThePrimeagen/init.lua](https://github.com/ThePrimeagen/init.lua). If a key
+feels fast and obvious, it's probably his.
+
+| From ThePrimeagen | Where it lives here |
+|---|---|
+| The `set.lua` / `remap.lua` / `lazy/` one-plugin-per-file layout | `lua/pen-pal/` |
+| Project view `<leader>pv`, find files `<leader>pf`, grep `<leader>ps` | `remap.lua`, `lazy/telescope.lua` |
+| Move lines in visual mode `J` / `K` | `remap.lua` |
+| Join lines without moving the cursor `J` | `remap.lua` |
+| Centred `<C-d>` / `<C-u>` and `n` / `N` | `remap.lua` |
+| System clipboard yank `<leader>y`, paste without losing the register `<leader>p` | `remap.lua` |
+| Replace word under cursor everywhere `<leader>s` | `remap.lua` |
+| Quickfix / location list stepping `<C-k>` `<C-j>` `<leader>k` `<leader>j` | `remap.lua` |
+| tmux-sessionizer `<C-f>` | `remap.lua` |
+| Go `if err != nil` snippets | `remap.lua` |
+| Harpoon | `lazy/harpoon.lua` |
+| `ColorMyPencils()` and rose-pine as the default theme | `lazy/colors.lua` |
+
+> [!TIP]
+> New to these keys? Prime explains most of them in his videos on
+> [YouTube](https://www.youtube.com/@ThePrimeagen). His repo is the best place
+> to see the original, unmodified setup.
+
+Everything below this point was added on top of that base.
+
+---
+
+## Install
+
+> [!WARNING]
+> This replaces your current Neovim config. Back it up first.
+
+```sh
+mv ~/.config/nvim ~/.config/nvim.bak            # back up your config
+mv ~/.local/share/nvim ~/.local/share/nvim.bak  # and plugin data
+
+git clone https://github.com/pen-pal/init.lua ~/.config/nvim
+nvim
+```
+
+On first start lazy.nvim installs the plugins and Mason installs the language
+servers, formatters and debuggers. Give it a minute, then restart. Some
+features need tools from outside Mason, listed under
+[Requirements](#requirements).
+
+Leader is `Space` and localleader is `\`. Every key is in
 [KEYMAPS.md](./KEYMAPS.md).
+
+---
 
 ## Features
 
@@ -19,15 +105,15 @@ Language servers are installed by Mason and configured with the native
 | Language | LSP | Format | Test | Debug |
 |---|---|---|---|---|
 | Go | gopls, golangci-lint | gofmt | neotest-golang | delve |
-| Rust | rust-analyzer | rustfmt | neotest-rust (cargo-nextest) | codelldb |
+| Rust | rust-analyzer | rustfmt | neotest-rust | codelldb |
 | Python | pyright, ruff | ruff | neotest-python | debugpy |
 | Ruby | ruby-lsp | LSP | neotest-rspec | |
 | Java | jdtls | | | |
 | TypeScript / Angular | vtsls, angularls, tailwindcss | prettier | | |
-| OCaml | ocamllsp (opam) | ocamlformat | | |
-| Lua | lua_ls + lazydev | stylua | plenary | |
+| OCaml | ocamllsp | ocamlformat | | |
+| Lua | lua_ls, lazydev | stylua | plenary | |
 | C / C++ | clangd | clang-format | | |
-| LaTeX | texlab + vimtex | latexindent | | |
+| LaTeX | texlab, vimtex | latexindent | | |
 | Terraform / OpenTofu | terraformls or tofu_ls, tflint | tofu fmt | | |
 | Helm | helm_ls | | | |
 | YAML / JSON | yamlls, jsonls + SchemaStore | LSP | | |
@@ -38,51 +124,52 @@ Language servers are installed by Mason and configured with the native
 
 Also highlighted: SQL, Makefile, Dockerfile, CSV, XML, Zig, diff, regex.
 
-Notes:
-
-- Terraform and OpenTofu share a filetype. A project gets `tofu_ls` when it has
-  `*.tofu` files, a `.tofu` marker, `terraform.tofu.lock.hcl` or an
-  `encryption {}` block, and `terraformls` otherwise.
-- Files under `templates/` in a Helm chart are detected as `helm`, and
-  `values*.yaml` next to `Chart.yaml` as `yaml.helm-values`. yamlls stays off
-  chart files.
-- Format-on-save is on. `:FormatToggle` turns it off.
+> [!NOTE]
+> - **Format on save is on.** `:FormatToggle` turns it off.
+> - **Terraform vs OpenTofu:** both use the same filetype. A project gets
+>   `tofu_ls` if it has `*.tofu` files, a `.tofu` marker,
+>   `terraform.tofu.lock.hcl` or an `encryption {}` block, and `terraformls`
+>   otherwise.
+> - **Helm:** files under `templates/` in a chart are detected as `helm`, and
+>   `values*.yaml` next to `Chart.yaml` as `yaml.helm-values`. yamlls stays off
+>   chart files.
 
 ### Emacs equivalents
 
 | Emacs | Here | Key |
 |---|---|---|
 | `M-x` | Telescope commands | `M-x`, `<leader>px` |
-| magit / ediff | neogit, diffview, fugitive | |
+| magit, ediff | neogit, diffview, fugitive | |
 | org-mode, agenda, capture, roam | nvim-orgmode, org-roam.nvim | `<leader>oa`, `<leader>oc`, `<leader>R` |
-| org-babel, org-export | `emacs --batch` in the background (no window) | `<leader>oeb`, `<leader>oex`, `<leader>oe{h,p,m}` |
-| compile / recompile | compile-mode.nvim | `<leader>cc`, `<leader>cr` |
+| org-babel, org-export | Emacs running in the background, no window | `<leader>oeb`, `<leader>oex`, `<leader>oe{h,p,m}` |
+| compile, recompile | compile-mode.nvim | `<leader>cc`, `<leader>cr` |
 | narrow-to-region | NrrwRgn | visual `<leader>zn` |
-| dired / TRAMP | oil.nvim (`oil-ssh://host/path`) | `-` |
-| AUCTeX + preview-latex | vimtex, Skim with SyncTeX, inline math | `\ll`, `\lv` |
+| dired, TRAMP | oil.nvim (`oil-ssh://host/path`) | `-` |
+| AUCTeX, preview-latex | vimtex, Skim with SyncTeX, inline math | `\ll`, `\lv` |
 | DocView | snacks.image (images, PDFs, video thumbnails) | open the file |
 | csv-mode | csvview.nvim | automatic |
 | undo-tree, which-key, avy | undotree, which-key, flash | `<leader>u`, `s` |
 
 ### Task runner
 
-`<leader>ct` (or `:Tasks`) lists every runnable task for the current project
-and runs the chosen one in the compile window, where errors can be jumped to:
+`<leader>ct` (or `:Tasks`) lists every runnable task in the current project.
+Pick one and it runs in the compile window, where you can jump to errors.
+`<leader>cr` runs the last one again.
 
-- Makefile targets
-- Taskfile tasks
-- package.json scripts
-- justfile recipes
-- cargo build/run/test/check/clippy
-- go build/test/vet
-
-`<leader>cr` re-runs the last task.
+| Source | What gets listed |
+|---|---|
+| `Makefile` | all targets |
+| `Taskfile.yml` | all tasks, with descriptions |
+| `package.json` | all scripts |
+| `justfile` | all recipes |
+| `Cargo.toml` | build, run, test, check, clippy |
+| `go.mod` | build, test, vet |
 
 ### Notebooks
 
-`.ipynb` files open as Python with `# %%` cell markers. Saving writes back
-through jupytext and keeps existing cell outputs. Cells in any Python file run
-in a REPL split, using the project's `.venv` when there is one:
+`.ipynb` files open as Python with `# %%` cell markers. Saving writes back to
+the notebook and keeps existing cell outputs. Cells in any Python file can run
+in a REPL split, which uses the project's `.venv` when there is one.
 
 | Key | Action |
 |---|---|
@@ -93,65 +180,72 @@ in a REPL split, using the project's `.venv` when there is one:
 
 ### Documents and preview
 
-- `<leader>vp` previews the current file in a split. On a `.tex` file it
-  starts continuous compilation and refreshes the PDF on every build.
-- `.docx`, `.pptx` and `.xlsx` open as read-only markdown (via pandoc). The file
-  on disk is never written. `<leader>vo` opens the real document in its app.
-- `<leader>Pp` / `<leader>Ph` / `<leader>Pd` export the buffer with pandoc to
-  PDF / HTML / docx.
-- `<leader>mp` gives a live markdown preview in the browser.
+| Key | Action |
+|---|---|
+| `<leader>vp` | Preview the file in a split. On `.tex`, a live preview that refreshes on every build |
+| `<leader>vo` | Open in the native app (browser, Preview, Skim) |
+| `<leader>Pp` / `Ph` / `Pd` | Export with pandoc to PDF / HTML / docx |
+| `<leader>mp` | Live markdown preview in the browser |
+
+Opening an image or PDF shows it rendered in the buffer. `.docx`, `.pptx` and
+`.xlsx` open as read-only text, and the file on disk is never written.
 
 ### Themes
 
-`<leader>Ut` opens a theme picker with live preview. `<leader>Ub` switches
-between dark and light. The choice is saved across restarts. Installed:
-rose-pine, tokyonight, catppuccin, kanagawa, nightfox, gruvbox.
+`<leader>Ut` opens a theme picker with live preview, and `<leader>Ub` switches
+between dark and light. Your choice is saved across restarts.
+
+Installed: rose-pine (Prime's default), tokyonight, catppuccin, kanagawa,
+nightfox, gruvbox.
 
 ### Everything else
 
-- **Navigation:** telescope with fzf-native, harpoon, flash, aerial outline,
-  nvim-tree, project.nvim.
-- **Editing:** nvim-surround, autopairs, mini.nvim, visual-multi, spectre,
-  refactoring.nvim, LuaSnip with friendly-snippets.
-- **Diagnostics:** trouble, nvim-lint, todo-comments, vim-illuminate.
-- **Tools:** toggleterm, dadbod-ui (databases), kulala (HTTP requests).
-- **Notes:** obsidian.nvim, render-markdown.
-- **UI:** lualine, bufferline, alpha, noice, barbecue, indent-blankline,
-  colorizer.
+| Area | Plugins |
+|---|---|
+| Navigation | telescope + fzf-native, harpoon, flash, aerial, nvim-tree, project.nvim |
+| Editing | nvim-surround, autopairs, mini.nvim, visual-multi, spectre, refactoring.nvim, LuaSnip + friendly-snippets |
+| Diagnostics | trouble, nvim-lint, todo-comments, vim-illuminate |
+| Tools | toggleterm, dadbod-ui (databases), kulala (HTTP requests) |
+| Notes | obsidian.nvim, render-markdown |
+| UI | lualine, bufferline, alpha, noice, barbecue, indent-blankline, colorizer |
+
+---
 
 ## Layout
 
 ```
-init.lua                 entry point; puts the JDK and opam on PATH
+init.lua               entry point; puts the JDK and opam on PATH
 lua/pen-pal/
-  init.lua               autocmds, filetype rules, LSP keymaps, theme picker
-  set.lua, remap.lua     options and core keymaps
-  lazy_init.lua          bootstraps lazy.nvim
-  lazy/                  one file per plugin spec
-  preview.lua            in-editor preview, live LaTeX
-  pandoc.lua             pandoc export, Office file reader
-  tasks.lua              project task list
-  jupyter.lua            notebook open/save, REPL cells
-  diagnostics.lua        diagnostic signs and toggles
-  ux.lua                 prose settings, cursor restore, small polish
-bin/                     PATH shims put first on nvim's PATH (curl, pandoc, tree-sitter)
+├── init.lua           autocmds, filetype rules, LSP keymaps, theme picker
+├── set.lua            options                       ← Prime's layout
+├── remap.lua          core keymaps                  ← mostly Prime's
+├── lazy_init.lua      bootstraps lazy.nvim
+├── lazy/              one file per plugin           ← Prime's layout
+├── preview.lua        in-editor preview, live LaTeX
+├── pandoc.lua         pandoc export, Office file reader
+├── tasks.lua          project task list
+├── jupyter.lua        notebook open/save, REPL cells
+├── diagnostics.lua    diagnostic signs and toggles
+└── ux.lua             prose settings, cursor restore, small polish
+bin/                   tools put first on nvim's PATH (curl, pandoc, tree-sitter)
 ```
+
+---
 
 ## Requirements
 
-Developed on macOS with Neovim 0.12. Neovim 0.11 or newer is required for
-`vim.lsp.config`.
+Developed on macOS with Neovim 0.12. Neovim **0.11 or newer** is required.
 
-Core:
+**Core**
 
-- `git`, `make`, a C compiler, the `tree-sitter` CLI
-- `ripgrep`, `fd`
-- A Nerd Font
-- A terminal with the kitty graphics protocol (Ghostty, kitty, WezTerm) for
-  in-editor images and PDFs. Inside tmux, set `allow-passthrough on`.
+- `git`, `make`, a C compiler and the `tree-sitter` CLI
+- `ripgrep` and `fd`
+- A [Nerd Font](https://www.nerdfonts.com)
+- For images and PDFs inside the editor: a terminal with the kitty graphics
+  protocol (Ghostty, kitty, WezTerm). Inside tmux, set `allow-passthrough on`.
 
-Mason installs most language servers, formatters and debuggers on first start.
-These come from elsewhere:
+<details>
+<summary><b>Optional tools</b>, installed outside Mason (click to expand)</summary>
 
 | Tool | Used for | Install |
 |---|---|---|
@@ -159,50 +253,64 @@ These come from elsewhere:
 | pandoc | Exports, Office reader | `brew install pandoc` |
 | ghostscript, imagemagick, chafa, poppler, ffmpegthumbnailer | Previews | `brew install ghostscript imagemagick chafa poppler ffmpegthumbnailer` |
 | jupytext | Notebooks | `uv tool install jupytext` |
-| openjdk | jdtls | `brew install openjdk` (keg-only; `init.lua` finds it) |
+| openjdk | Java | `brew install openjdk` (found automatically) |
 | opam, ocaml-lsp-server, ocamlformat | OCaml | `brew install opam`, then `opam install ocaml-lsp-server ocamlformat` |
 | cargo-nextest | Rust tests | `brew install cargo-nextest` |
 | go-task | Taskfiles | `brew install go-task` |
 | opentofu | `tofu fmt` | `brew install opentofu` |
 | Emacs | org-babel and org export only | `brew install emacs-plus` |
 
-Everything works without Emacs except `<leader>oe*`.
+Everything works without Emacs except the `<leader>oe*` keys.
 
-For click-to-jump from Skim to Neovim, set Skim → Settings → Sync to command
-`nvim`, arguments `--headless -c "VimtexInverseSearch %line '%file'"`.
+</details>
+
+> [!TIP]
+> **Click in the PDF to jump to the source.** In Skim → Settings → Sync, set
+> the command to `nvim` and the arguments to
+> `--headless -c "VimtexInverseSearch %line '%file'"`.
+
+---
 
 ## Known limits
 
-- ocaml-lsp-server 1.26.1 does not build against stdune 3.25. Pin it with
-  `opam install ocaml-lsp-server "stdune<3.25.0"`.
-- Notebook plots open in a separate window, not inline. Only Python notebooks
-  are supported.
-- Org babel runs each block in a fresh process, so `:session` is not supported.
-- The live LaTeX preview goes back to page 1 on each rebuild.
+> [!CAUTION]
+> - ocaml-lsp-server 1.26.1 does not build against stdune 3.25. Install it with
+>   `opam install ocaml-lsp-server "stdune<3.25.0"`.
+> - Notebook plots open in a separate window, not inline. Only Python
+>   notebooks are supported.
+> - Org babel runs each block in a fresh process, so `:session` doesn't work.
+> - The live LaTeX preview jumps back to page 1 on each rebuild.
+
+---
 
 ## Credits
 
-This config grew out of
-[ThePrimeagen/init.lua](https://github.com/ThePrimeagen/init.lua). The
-foundation is his: the `set.lua` / `remap.lua` / `lazy/` layout, the core
-keymaps (`<leader>pv`, `<leader>pf`, `<leader>ps`, `J`/`K` line moves,
-`<leader>y`, `<leader>s`, the `<C-d>`/`<C-u>` centring), Harpoon, the
-`ColorMyPencils` colour setup, tmux-sessionizer, and the Go error snippets.
-Everything listed above under Features was added on top of that.
+<table>
+<tr>
+<td width="96" align="center">
+<a href="https://github.com/ThePrimeagen"><img src="https://github.com/ThePrimeagen.png" width="80" alt="ThePrimeagen"></a>
+</td>
+<td>
 
-Thanks, Prime, for sharing your config and for years of teaching people to
-get fast in Vim.
+**[ThePrimeagen](https://github.com/ThePrimeagen)**: this config started as
+a fork of his [init.lua](https://github.com/ThePrimeagen/init.lua). The
+layout, the core keymaps and the habits behind them are his. Thanks, Prime,
+for sharing your config and for years of teaching people to get fast in Vim.
 
-Also standing on the shoulders of the authors of
-[lazy.nvim](https://github.com/folke/lazy.nvim),
+</td>
+</tr>
+</table>
+
+Also thanks to the authors of [lazy.nvim](https://github.com/folke/lazy.nvim),
 [nvim-orgmode](https://github.com/nvim-orgmode/orgmode),
 [vimtex](https://github.com/lervag/vimtex),
 [snacks.nvim](https://github.com/folke/snacks.nvim) and every other plugin in
 `lua/pen-pal/lazy/`.
 
+---
+
 ## License
 
 My changes and additions are [MIT](./LICENSE). Code that comes from
-ThePrimeagen/init.lua is his and stays under his terms. That repository has
-no license, so the MIT grant does not extend to those parts. See
-[LICENSE](./LICENSE) for the exact scope.
+ThePrimeagen/init.lua is his. His repository has no license, so the MIT grant
+does not cover those parts. See [LICENSE](./LICENSE) for the exact wording.
