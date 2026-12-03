@@ -61,6 +61,7 @@ feels fast and obvious, it's probably his.
 | tmux-sessionizer `<C-f>` | `remap.lua` |
 | Go `if err != nil` snippets | `remap.lua` |
 | Harpoon | `lazy/harpoon.lua` |
+| [refactoring.nvim](https://github.com/ThePrimeagen/refactoring.nvim): extract/inline function and variable, debug prints (`<leader>r…`) | `lazy/refactoring.lua` |
 | `ColorMyPencils()` and rose-pine as the default theme | `lazy/colors.lua` |
 
 > [!TIP]
@@ -203,7 +204,7 @@ nightfox, gruvbox.
 | Area | Plugins |
 |---|---|
 | Navigation | telescope + fzf-native, harpoon, flash, aerial, nvim-tree, project.nvim |
-| Editing | nvim-surround, autopairs, mini.nvim, visual-multi, spectre, refactoring.nvim, LuaSnip + friendly-snippets |
+| Editing | nvim-surround, autopairs, mini.nvim, visual-multi, spectre, LuaSnip + friendly-snippets |
 | Diagnostics | trouble, nvim-lint, todo-comments, vim-illuminate |
 | Tools | toggleterm, dadbod-ui (databases), kulala (HTTP requests) |
 | Notes | obsidian.nvim, render-markdown |

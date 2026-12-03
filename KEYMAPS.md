@@ -191,12 +191,29 @@
 | Key | Action |
 |---|---|
 | `<C-\>` | Toggle floating terminal (toggleterm) |
-| `<leader>rr` | Refactor menu — n,x (refactoring.nvim) |
 | `<leader>Du` | Database UI (dadbod-ui) |
 | `<leader>kr` / `<leader>kp` / `<leader>kn` | Run / prev / next HTTP request (kulala, `.http`) |
 | `<leader>ct` / `:Tasks` | Task list: Makefile, Taskfile, package.json, justfile, cargo, go. Runs the pick in the compile window |
 | `<leader>cc` / `<leader>cr` | Compile (prompt) / recompile (compile-mode) |
 | `<leader>zn` (visual) | Narrow to region: edit selection in own buffer, `:w` writes back |
+
+## Refactoring (ThePrimeagen/refactoring.nvim)
+Operators: add a motion/textobject (`<leader>reip` = paragraph) or use on a visual selection. Doubled last letter = current line. Languages: C, C++, C#, Go, Java, JS/TS, Lua, PHP, Python, Ruby, Vimscript.
+
+| Key | Action |
+|---|---|
+| `<leader>rr` | Pick a refactor from a menu — n,x |
+| `<leader>re` / `<leader>ree` | Extract function / extract current line into function |
+| `<leader>rE` | Extract function to a new file |
+| `<leader>rv` / `<leader>rvv` | Extract variable (all occurrences) / from current line |
+| `<leader>ri` | Inline variable into all its uses (needs LSP) |
+| `<leader>rI` | Inline function into all its calls (needs LSP) |
+| `<leader>rp` / `<leader>rP` | Debug print variable under cursor (or selected) below / above |
+| `<leader>rx` / `<leader>rxx` / `<leader>rX` | Debug print expression below / current line / above |
+| `<leader>rl` / `<leader>rL` | Debug print location below / above |
+| `<leader>rc` | Remove all debug prints in buffer (visual: only in selection) |
+
+Also `:Refactor` with completion and preview. `ag` / `ig` = whole buffer textobject (mini.ai).
 
 ## Sessions (persistence)
 | Key | Action |

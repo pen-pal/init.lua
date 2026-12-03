@@ -12,6 +12,8 @@ return {
                     a = { "@conditional.outer", "@loop.outer" },
                     i = { "@conditional.inner", "@loop.inner" },
                 }),
+                -- whole buffer: `yag`, `=ag`; also used by refactoring's <leader>rc
+                g = require("mini.extra").gen_ai_spec.buffer(),
             },
         })
 
