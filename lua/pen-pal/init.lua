@@ -23,9 +23,29 @@ function R(name)
 	require("plenary.reload").reload_module(name)
 end
 
+local function helm_template(path)
+	local chart = vim.fs.root(path, "Chart.yaml")
+	local relative = chart and vim.fs.relpath(chart, path)
+	if relative and vim.startswith(relative, "templates/") then
+		return "helm"
+	end
+end
+
+local function helm_values(path)
+	local dir = vim.fs.dirname(path)
+	if vim.uv.fs_stat(vim.fs.joinpath(dir, "Chart.yaml")) then
+		return "yaml.helm-values"
+	end
+end
+
 vim.filetype.add({
 	extension = {
 		templ = "templ",
+	},
+	pattern = {
+		[".*/templates/.*"] = { helm_template, { priority = 10 } },
+		[".*/values%.ya?ml"] = helm_values,
+		[".*/values%-[^/]+%.ya?ml"] = helm_values,
 	},
 })
 

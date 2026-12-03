@@ -22,6 +22,9 @@ return {
 				python = { "ruff_format" },
 				sh = { "shfmt" },
 				bash = { "shfmt" },
+				terraform = { "tofu_fmt" },
+				opentofu = { "tofu_fmt" },
+				["terraform-vars"] = { "tofu_fmt" },
 			},
 			formatters = {
 				["clang-format"] = {
