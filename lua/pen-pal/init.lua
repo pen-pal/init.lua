@@ -148,7 +148,8 @@ vim.g.netrw_list_hide = ""
 -- vim.opt.clipboard = "unnamed"
 vim.opt.termguicolors = true
 
--- Theme: <leader>ut picks one (live preview), <leader>ub flips dark/light.
+-- Theme: <leader>Ut picks one (live preview), <leader>Ub flips dark/light.
+-- (Capital U: <leader>u is undotree, and a <leader>u* map would delay it.)
 -- The choice is remembered across restarts.
 local theme_file = vim.fn.stdpath("state") .. "/theme"
 local saved = vim.fn.filereadable(theme_file) == 1 and vim.fn.readfile(theme_file) or {}
@@ -162,10 +163,10 @@ autocmd("ColorScheme", {
 		vim.fn.writefile({ e.match, vim.o.background }, theme_file)
 	end,
 })
-vim.keymap.set("n", "<leader>ut", function()
+vim.keymap.set("n", "<leader>Ut", function()
 	require("telescope.builtin").colorscheme({ enable_preview = true, ignore_builtins = true })
 end, { desc = "Pick theme" })
-vim.keymap.set("n", "<leader>ub", function()
+vim.keymap.set("n", "<leader>Ub", function()
 	vim.o.background = vim.o.background == "dark" and "light" or "dark"
 end, { desc = "Toggle dark/light" })
 
