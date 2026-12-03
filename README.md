@@ -1,7 +1,9 @@
 # Neovim Configuration
 
-A personal Neovim setup built on [lazy.nvim](https://github.com/folke/lazy.nvim).
-The goal is Emacs-level capability (org-mode, magit, AUCTeX, compile-mode,
+A personal Neovim setup that started as a fork of
+[ThePrimeagen's init.lua](https://github.com/ThePrimeagen/init.lua) and is
+built on [lazy.nvim](https://github.com/folke/lazy.nvim). The goal is
+Emacs-level capability (org-mode, magit, AUCTeX, compile-mode,
 DocView, notebooks) while keeping Vim's modal editing and a ~150 ms startup.
 
 Leader is `Space`, localleader is `\`. Full key reference:
@@ -177,6 +179,26 @@ For click-to-jump from Skim to Neovim, set Skim → Settings → Sync to command
   are supported.
 - Org babel runs each block in a fresh process, so `:session` is not supported.
 - The live LaTeX preview goes back to page 1 on each rebuild.
+
+## Credits
+
+This config grew out of
+[ThePrimeagen/init.lua](https://github.com/ThePrimeagen/init.lua). The
+foundation is his: the `set.lua` / `remap.lua` / `lazy/` layout, the core
+keymaps (`<leader>pv`, `<leader>pf`, `<leader>ps`, `J`/`K` line moves,
+`<leader>y`, `<leader>s`, the `<C-d>`/`<C-u>` centring), Harpoon, the
+`ColorMyPencils` colour setup, tmux-sessionizer, and the Go error snippets.
+Everything listed above under Features was added on top of that.
+
+Thanks, Prime, for sharing your config and for years of teaching people to
+get fast in Vim.
+
+Also standing on the shoulders of the authors of
+[lazy.nvim](https://github.com/folke/lazy.nvim),
+[nvim-orgmode](https://github.com/nvim-orgmode/orgmode),
+[vimtex](https://github.com/lervag/vimtex),
+[snacks.nvim](https://github.com/folke/snacks.nvim) and every other plugin in
+`lua/pen-pal/lazy/`.
 
 ## License
 
