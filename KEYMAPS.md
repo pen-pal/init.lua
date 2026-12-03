@@ -89,6 +89,9 @@
 | `<F10>` / `<F11>` / `<F12>` | DAP step over / into / out |
 | `<leader>b` / `<leader>B` | DAP toggle / conditional breakpoint |
 | `<leader>dr/ds/dw/db/dS/dc` | DAP UI: repl/stacks/watches/breakpoints/scopes/console |
+| `<leader>tr` / `<leader>ts` | neotest: run nearest test / whole suite (Go, Python, Ruby, Rust) |
+| `<leader>tv` | neotest summary toggle |
+| `<leader>td` | neotest: debug nearest test |
 
 ---
 
@@ -104,6 +107,15 @@
 | `<leader>pt` | Search todos |
 | `<leader>fp` | Switch project |
 | `<leader>vh` | Help tags |
+| `<M-x>` / `<leader>px` | Run any command (Emacs `M-x`) |
+| `<leader>pg` | Live grep |
+| `<leader>pb` | Switch buffer |
+| `<leader>pr` | Recent files |
+| `<leader>py` | Registers (kill ring) |
+| `<leader>p.` | Resume last picker |
+| `<leader>vk` | Search keymaps (describe-key) |
+| `<leader>Ut` | Theme picker, live preview, remembered across restarts |
+| `<leader>Ub` | Toggle dark / light background |
 
 ## Files / buffers / outline
 | Key | Action |
@@ -182,6 +194,9 @@
 | `<leader>rr` | Refactor menu — n,x (refactoring.nvim) |
 | `<leader>Du` | Database UI (dadbod-ui) |
 | `<leader>kr` / `<leader>kp` / `<leader>kn` | Run / prev / next HTTP request (kulala, `.http`) |
+| `<leader>ct` / `:Tasks` | Task list: Makefile, Taskfile, package.json, justfile, cargo, go. Runs the pick in the compile window |
+| `<leader>cc` / `<leader>cr` | Compile (prompt) / recompile (compile-mode) |
+| `<leader>zn` (visual) | Narrow to region: edit selection in own buffer, `:w` writes back |
 
 ## Sessions (persistence)
 | Key | Action |
@@ -209,6 +224,11 @@
 | `<leader>oeh` | Export current `.org` → HTML (via headless emacs) |
 | `<leader>oep` | Export current `.org` → PDF (via headless emacs) |
 | `<leader>oex` | Babel: execute code blocks in buffer (via headless emacs) |
+| `<leader>oeb` | Babel: execute the src block under the cursor (`C-c C-c`) |
+| `<leader>oem` | Export current `.org` → Markdown (via headless emacs) |
+| `<leader>ph` | Fuzzy search org headings (all agenda files) |
+| `<leader>pl` | Insert link to an org heading |
+| `<leader>or` | Refile (fuzzy, in `.org` buffers) |
 | `<leader>R` … | org-roam prefix: find / insert / capture nodes (vault `~/org/roam`) |
 
 In `.org` buffers (orgmode defaults): `<CR>` follow/toggle, `cit` cycle TODO, `<S-Up/Down>` priority, `<C-Space>` toggle checkbox, `<Tab>`/`<S-Tab>` fold, `<leader>o*` (org actions). See `:h orgmode-mappings`.
@@ -220,7 +240,7 @@ In `.org` buffers (orgmode defaults): `<CR>` follow/toggle, `cit` cycle TODO, `<
 |---|---|
 | *(open the file)* | **snacks.image**: opening a png/jpg/pdf/gif directly renders it **crisp in-buffer** (Ghostty; emacs DocView-style). In Alacritty falls back to text view. |
 | `]p` / `[p` (or `<C-f>`/`<C-b>`) | Next / prev **PDF page** in a rendered document buffer; `q` closes |
-| `<leader>vp` | Preview image/pdf in split (`:Preview`) — **crisp via snacks** in Ghostty, chafa blocks in Alacritty |
+| `<leader>vp` | Preview image/pdf in split (`:Preview`) — **crisp via snacks** in Ghostty, chafa blocks in Alacritty. On `.tex`: live preview (continuous compile, refresh on every build) |
 | `<leader>vi` | Preview via image.nvim (`:PreviewImage`) — legacy, flaky in tmux |
 | `<leader>vo` | Preview in native app (`:PreviewExternal`) — browser/Preview/Skim |
 | `<leader>vP` | Close preview split (`:PreviewClose`) |
@@ -228,6 +248,19 @@ In `.org` buffers (orgmode defaults): `<CR>` follow/toggle, `cit` cycle TODO, `<
 | `<leader>Pp` / `<leader>Ph` / `<leader>Pd` | Pandoc export current buffer → PDF / HTML / docx (opens result) |
 | `<leader>oeh` / `<leader>oep` / `<leader>oex` | Org → HTML / PDF / babel-execute (headless emacs) |
 | `\ll` / `\lv` / `\lc` | LaTeX (vimtex, in `.tex`): compile / view in Skim / clean — `\` = localleader |
+
+**Office files:** opening `.docx` / `.pptx` / `.xlsx` shows a read-only markdown view (pandoc); the file is never written. **CSV:** columns aligned automatically (`:CsvViewToggle`).
+
+## Notebooks / REPL (python buffers, `\` = localleader)
+| Key | Action |
+|---|---|
+| `\r` | Run cell under cursor (cell = text between `# %%` lines) |
+| `\a` | Run whole file |
+| `\j` / `\k` | Next / previous cell |
+| `\c` | New cell below |
+| `\t` | Show / hide REPL (project `.venv` ipython/python if present) |
+
+`.ipynb` opens as python with `# %%` cells; `:w` saves back to the notebook and keeps existing outputs.
 
 **Markdown preview:** `:RenderMarkdown` inline (auto) + peek browser preview. **Images inline** (`image.nvim`): auto in **Ghostty/Kitty/WezTerm only** — Alacritty can't (no graphics protocol). **YAML/JSON**: schema-aware completion/validation auto (SchemaStore).
 
@@ -270,7 +303,7 @@ Auto: spell-check + `conceallevel=2` on markdown/org/text/gitcommit/tex; restore
 |---|---|
 | `<leader>9s/9vv/9vp/9x/9i/9l/9n/9p` | local `99` plugin actions |
 
-> Most of `local.lua` (`<leader>5*`, `<leader>ct/cr`) is commented out — inactive.
+> Most of `local.lua` (`<leader>5*`, `<leader>ct/cr`) is commented out — inactive. `<leader>ct/cr` are now the task list / recompile.
 
 ---
 
